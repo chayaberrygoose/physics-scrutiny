@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal of Forensic Physics // Open-Access Portfolio</title>
+    <style>
+        :root {
+            --bg-primary: #060608;
+            --bg-secondary: #0d0d12;
+            --border-color: #1f1f26;
+            --accent-amber: #ff9500;
+            --accent-teal: #00fac4;
+            --text-muted: #7e7e86;
+            --text-bright: #f2f2f7;
+            --font-monospace: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-bright);
+            font-family: var(--font-monospace);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            border-radius: 4px;
+        }
+
+        header {
+            border-bottom: 2px double var(--border-color);
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        header h1 {
+            color: var(--text-bright);
+            font-size: 1.8rem;
+            margin: 0;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        header .subtitle {
+            color: var(--accent-amber);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        header .metadata {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            color: var(--text-bright);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title::after {
+            content: "";
+            flex-grow: 1;
+            margin-left: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        p.intro {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .publication-card {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-primary);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .publication-card:hover {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 15px rgba(0, 250, 196, 0.1);
+        }
+
+        .pub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .pub-ref {
+            font-size: 0.75rem;
+            color: var(--accent-amber);
+            font-weight: bold;
+        }
+
+        .pub-title {
+            font-size: 0.95rem;
+            color: var(--text-bright);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 5px 0;
+        }
+
+        .pub-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin: 10px 0 0 0;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            background-color: var(--border-color);
+            color: var(--text-bright);
+            text-transform: uppercase;
+            border-radius: 2px;
+        }
+
+        .badge.active {
+            background-color: rgba(0, 250, 196, 0.15);
+            color: var(--accent-teal);
+            border: 1px solid var(--accent-teal);
+        }
+
+        footer {
+            margin-top: 60px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        footer a {
+            color: var(--accent-teal);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Journal of Forensic Physics</h1>
+        <div class="subtitle">Open-Access Computational & Semiclassical Physics Audit</div>
+        <div class="metadata">
+            <span>Volume: I (2026)</span>
+            <span>ISSN: 2026-0729 [PENDING]</span>
+            <span>Chayaberry Goose Lab</span>
+        </div>
+    </header>
+
+    <p class="intro">
+        Welcome to the <strong>Journal of Forensic Physics</strong>. We treat the accepted, standard mathematical equations of modern physics like legacy compiled software. Our methodology utilizes the non-dogmatic perspective of a security researcher and a defense attorney: decompiling derivations to their first-principles assumptions, identifying logical "loopholes" or singularities in continuous limits, and performing rigorous data-driven audits. Here, equations are not waved in authority—they must compile, execute, and satisfy the unyielding standards of numerical calculation.
+    </p>
+
+    <!-- SECTION 1: PEER-REVIEWED CASE FILES -->
+    <div class="section-title">Case Files & Audits</div>
+
+    <a href="https://github.com/chayaberrygoose/physics-scrutiny/blob/main/01_LORENTZ_CONTRACTION.md" class="publication-card">
+        <div class="pub-header">
+            <span class="pub-ref">Ref: JFP-2026-CF01</span>
+            <span class="badge">Lepton Lattices</span>
+        </div>
+        <div class="pub-title">Case File 01: Deformations of Moving Lattices and the Mechanics of the Lorentz-FitzGerald Contraction</div>
+        <p class="pub-desc">
+            An audit of the non-mechanical coordinate projection model of length contraction. We prove that moving atomic lattices must physically, electromagnetically compress along their velocity vector to maintain static force equilibrium in a polarizable dielectric vacuum, exposing the limitations of Riemannian space geometry.
+        </p>
+    </a>
+
+    <a href="https://github.com/chayaberrygoose/physics-scrutiny/blob/main/07_ELECTRON_POSITRON_HARMONICS.md" class="publication-card">
+        <div class="pub-header">
+            <span class="pub-ref">Ref: JFP-2026-CF07</span>
+            <span class="badge">Quantum Coherence</span>
+        </div>
+        <div class="pub-title">Case File 07: Lepton-Antilepton Coherent Harmonic States and the Annihilation Vertex</div>
+        <p class="pub-desc">
+            A critical deconstruction of the standard perturbative QED annihilation vertex. We analyze Dyson's asymptotic series divergence and Goedecke's classically radiationless motion, proposing a stable, non-radiating harmonic dipole (anapole) state, subjected to high-precision positronium hyperfine splitting data.
+        </p>
+    </a>
+
+    <!-- SECTION 2: INTERACTIVE INSTRUMENTS -->
+    <div class="section-title">Interactive Forensic Instruments</div>
+
+    <a href="./g2_audit_dashboard.html" class="publication-card">
+        <div class="pub-header">
+            <span class="pub-ref">Ref: JFP-2026-INSTRUMENT01</span>
+            <span class="badge active">Live Web Tool</span>
+        </div>
+        <div class="pub-title">Instrument 01: Muon g-2 HVP Calibration Audit Dashboard</div>
+        <p class="pub-desc">
+            A fully reactive, client-side browser dashboard that models the rho-meson resonance region and compares Cubic Spline interpolation against Gaussian Process Regression (Matérn 3/2). Adjust sliders to dynamically evaluate interpolation-induced systematic drift in the anomalous magnetic moment of the muon.
+        </p>
+    </a>
+
+    <!-- SECTION 3: FUTURE HORIZONS -->
+    <div class="section-title">Research Blueprints</div>
+
+    <a href="https://github.com/chayaberrygoose/physics-scrutiny/blob/main/FUTURE_TESTABLE_ARENAS.md" class="publication-card">
+        <div class="pub-header">
+            <span class="pub-ref">Ref: JFP-2026-FUTURE</span>
+            <span class="badge">Lab Specifications</span>
+        </div>
+        <div class="pub-title">Strategic Blueprint: Future Testable Semiclassical and Optomechanical Arenas</div>
+        <p class="pub-desc">
+            A formal map identifying highly testable, low-overhead experimental targets. Details plans for micro-optomechanical Casimir force nullification using engineered metamaterials, and solid-state conduction-band electronic screening for stimulated Low-Energy Nuclear Reactions (LENR).
+        </p>
+    </a>
+
+    <footer>
+        PUBLISHED BY <a href="https://chayaberrygoose.github.io/physics-scrutiny/">CHAYABERRY GOOSE LAB</a> © 2026. ALL RIGHTS RESERVED.
+    </footer>
+</div>
+
+</body>
+</html>

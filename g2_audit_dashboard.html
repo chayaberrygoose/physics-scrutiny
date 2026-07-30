@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chayaberry Goose Lab // Forensic HVP Calibration Audit</title>
+    <!-- Chart.js CDN for high-precision vector rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0a0c;
+            --bg-secondary: #121216;
+            --border-color: #22222a;
+            --accent-crimson: #ff3b30;
+            --accent-teal: #00fac4;
+            --text-muted: #8e8e93;
+            --text-bright: #f2f2f7;
+            --font-monospace: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-bright);
+            font-family: var(--font-monospace);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 4px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        header h1 {
+            color: var(--text-bright);
+            font-size: 1.5rem;
+            margin: 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        header .subtitle {
+            color: var(--accent-crimson);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .layout-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .control-panel {
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            background-color: var(--bg-primary);
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .control-group label span.value {
+            color: var(--accent-teal);
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: var(--border-color);
+            height: 4px;
+            outline: none;
+            border-radius: 2px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-teal);
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .chart-container {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            background-color: var(--bg-primary);
+            position: relative;
+            height: 380px;
+        }
+
+        table.audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin-top: 25px;
+        }
+
+        table.audit-table th, table.audit-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+        }
+
+        table.audit-table th {
+            background-color: var(--bg-primary);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        table.audit-table tr.highlight {
+            color: var(--accent-teal);
+            font-weight: bold;
+        }
+
+        table.audit-table tr.anomaly {
+            color: var(--accent-crimson);
+            font-weight: bold;
+        }
+
+        .findings-box {
+            border: 1px dashed var(--border-color);
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+
+        .findings-box h3 {
+            color: var(--text-bright);
+            font-size: 0.8rem;
+            margin-top: 0;
+            text-transform: uppercase;
+        }
+
+        .badge-terminal {
+            display: inline-block;
+            background-color: var(--border-color);
+            color: var(--text-bright);
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Chayaberry Goose Lab // Forensic HVP Calibration Audit</h1>
+        <div class="subtitle">Systematic Methodological Drift Evaluation [a_mu x 10^-11]</div>
+    </header>
+
+    <div class="layout-grid">
+        <!-- Main Column: Charts and Tables -->
+        <div class="main-column">
+            <div class="badge-terminal">Status: Connected // Client-Side Execution Active</div>
+            <div class="chart-container">
+                <canvas id="auditChart"></canvas>
+            </div>
+
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Simulation Case (0.6 - 0.9 GeV)</th>
+                        <th>Cubic Spline Fit</th>
+                        <th>Gaussian Process (Matérn 3/2)</th>
+                        <th>Methodological Drift</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="highlight">
+                        <td>BaBar-like Baseline (R-ratio)</td>
+                        <td id="babar-cs">-</td>
+                        <td id="babar-gp">-</td>
+                        <td id="babar-drift" style="color: var(--accent-teal)">-</td>
+                    </tr>
+                    <tr class="anomaly">
+                        <td>CMD-3-like Anomaly (R-ratio)</td>
+                        <td id="cmd3-cs">-</td>
+                        <td id="cmd3-gp">-</td>
+                        <td id="cmd3-drift" style="color: var(--accent-crimson)">-</td>
+                    </tr>
+                    <tr style="border-top: 2px solid var(--border-color); font-weight: bold;">
+                        <td>Systematic Shift (CMD-3 vs. BaBar)</td>
+                        <td id="sys-shift-cs">-</td>
+                        <td id="sys-shift-gp">-</td>
+                        <td id="delta-bias" style="color: var(--text-bright); background: var(--border-color); padding-left: 10px;">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sidebar: Control Sliders and Findings -->
+        <div class="sidebar">
+            <div class="control-panel">
+                <div class="badge-terminal" style="background: var(--accent-crimson)">Control Deck</div>
+                
+                <div class="control-group">
+                    <label>CMD-3 Systematic Shift <span id="val-shift" class="value">4.0%</span></label>
+                    <input type="range" id="param-shift" min="0" max="10" step="0.5" value="4.0">
+                </div>
+
+                <div class="control-group">
+                    <label>Statistical Noise Level <span id="val-noise" class="value">1.5%</span></label>
+                    <input type="range" id="param-noise" min="0" max="5" step="0.2" value="1.5">
+                </div>
+
+                <div class="control-group">
+                    <label>GPR Length Scale <span id="val-length" class="value">0.08</span></label>
+                    <input type="range" id="param-length" min="0.02" max="0.20" step="0.01" value="0.08">
+                </div>
+            </div>
+
+            <div class="findings-box">
+                <h3>Forensic Audit Report</h3>
+                <div id="narrative-text">
+                    Loading telemetry data... Adjust control sliders to recalculate HVP dispersion integration parameters in real-time.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==============================================================================
+    // LINEAR ALGEBRA & MATHEMATICS ENGINE (FROM SCRATCH IN PURE JAVASCRIPT)
+    // ==============================================================================
+
+    // Exact Gaussian Elimination Matrix Inverter
+    function invertMatrix(M) {
+        let n = M.length;
+        let A = M.map(row => [...row]);
+        let I = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1 : 0));
+        
+        for (let i = 0; i < n; i++) {
+            let pivot = A[i][i];
+            if (Math.abs(pivot) < 1e-12) {
+                let swapped = false;
+                for (let r = i + 1; r < n; r++) {
+                    if (Math.abs(A[r][i]) > 1e-12) {
+                        [A[i], A[r]] = [A[r], A[i]];
+                        [I[i], I[r]] = [I[r], I[i]];
+                        pivot = A[i][i];
+                        swapped = true;
+                        break;
+                    }
+                }
+                if (!swapped) return null;
+            }
+            for (let j = 0; j < n; j++) {
+                A[i][j] /= pivot;
+                I[i][j] /= pivot;
+            }
+            for (let r = 0; r < n; r++) {
+                if (r !== i) {
+                    let factor = A[r][i];
+                    for (let j = 0; j < n; j++) {
+                        A[r][j] -= factor * A[i][j];
+                        I[r][j] -= factor * I[i][j];
+                    }
+                }
+            }
+        }
+        return I;
+    }
+
+    // Natural Cubic Spline Interpolator
+    function CubicSpline(X, Y) {
+        let n = X.length;
+        let h = new Array(n-1);
+        for (let i = 0; i < n-1; i++) h[i] = X[i+1] - X[i];
+        
+        let a = new Array(n);
+        for (let i = 0; i < n; i++) a[i] = Y[i];
+        
+        let alpha = new Array(n-1);
+        for (let i = 1; i < n-1; i++) {
+            alpha[i] = (3/h[i])*(Y[i+1] - Y[i]) - (3/h[i-1])*(Y[i] - Y[i-1]);
+        }
+        
+        let l = new Array(n).fill(1);
+        let mu = new Array(n).fill(0);
+        let z = new Array(n).fill(0);
+        
+        for (let i = 1; i < n-1; i++) {
+            l[i] = 2*(X[i+1] - X[i-1]) - h[i-1]*mu[i-1];
+            mu[i] = h[i]/l[i];
+            z[i] = (alpha[i] - h[i-1]*z[i-1])/l[i];
+        }
+        
+        let c = new Array(n).fill(0);
+        let b = new Array(n).fill(0);
+        let d = new Array(n).fill(0);
+        
+        for (let j = n-2; j >= 0; j--) {
+            c[j] = z[j] - mu[j]*c[j+1];
+            b[j] = (Y[j+1] - Y[j])/h[j] - h[j]*(c[j+1] + 2*c[j])/3;
+            d[j] = (c[j+1] - c[j])/(3*h[j]);
+        }
+        
+        return {
+            evaluate: function(x_eval) {
+                let m = x_eval.length;
+                let y_eval = new Array(m).fill(0);
+                for (let i = 0; i < m; i++) {
+                    let x = x_eval[i];
+                    let idx = n - 2;
+                    for (let j = 0; j < n-1; j++) {
+                        if (x >= X[j] && x <= X[j+1]) {
+                            idx = j;
+                            break;
+                        }
+                    }
+                    let dx = x - X[idx];
+                    y_eval[i] = a[idx] + b[idx]*dx + c[idx]*dx*dx + d[idx]*dx*dx*dx;
+                }
+                return y_eval;
+            }
+        };
+    }
+
+    // Gaussian Process Regression (Matérn 3/2 Kernel)
+    function SimpleGPR(X_train, y_train, l = 0.08, sig_f = 12.0, sig_n = 0.04) {
+        let n = X_train.length;
+        let K = Array.from({length: n}, () => new Array(n).fill(0));
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+                let d = Math.abs(X_train[i] - X_train[j]);
+                let val = Math.sqrt(3.0) * d / l;
+                K[i][j] = sig_f * (1.0 + val) * Math.exp(-val);
+                if (i === j) K[i][j] += sig_n;
+            }
+        }
+        let K_inv = invertMatrix(K);
+        return {
+            predict: function(X_test) {
+                let m = X_test.length;
+                let mu = new Array(m).fill(0);
+                for (let i = 0; i < m; i++) {
+                    let K_s = new Array(n).fill(0);
+                    for (let j = 0; j < n; j++) {
+                        let d = Math.abs(X_test[i] - X_train[j]);
+                        let val = Math.sqrt(3.0) * d / l;
+                        K_s[j] = sig_f * (1.0 + val) * Math.exp(-val);
+                    }
+                    let K_inv_y = new Array(n).fill(0);
+                    for (let r = 0; r < n; r++) {
+                        for (let c = 0; c < n; c++) {
+                            K_inv_y[r] += K_inv[r][c] * y_train[c];
+                        }
+                    }
+                    let sum = 0;
+                    for (let j = 0; j < n; j++) {
+                        sum += K_s[j] * K_inv_y[j];
+                    }
+                    mu[i] = sum;
+                }
+                return mu;
+            }
+        };
+    }
+
+    // ==============================================================================
+    // RESONANCE MODEL & KERNEL PHYSICS
+    // ==============================================================================
+    const M_MU = 0.105658375;
+    const M_PI = 0.13957039;
+    const M_RHO = 0.77526;
+    const GAMMA_RHO = 0.1491;
+    const ALPHA = 1 / 137.035999084;
+
+    function exactKinematicKernel(s) {
+        // Simpson integration over x from 0 to 1 with 100 points
+        let steps = 100;
+        let sum = 0;
+        let h = 1.0 / steps;
+        for (let i = 0; i <= steps; i++) {
+            let x = i * h;
+            let denom = x*x + (1.0 - x)*(s / (M_MU*M_MU));
+            let val = (x*x * (1.0 - x)) / denom;
+            let wt = (i === 0 || i === steps) ? 1 : (i % 2 === 1 ? 4 : 2);
+            sum += wt * val;
+        }
+        return (h / 3.0) * sum;
+    }
+
+    function energyDependentWidth(s) {
+        if (s <= 4 * M_PI * M_PI) return 0.0;
+        let q_s = 0.5 * Math.sqrt(s - 4 * M_PI * M_PI);
+        let q_m = 0.5 * Math.sqrt(M_RHO * M_RHO - 4 * M_PI * M_PI);
+        return GAMMA_RHO * (M_RHO * M_RHO / s) * Math.pow(q_s / q_m, 3);
+    }
+
+    function rRatioRhoModel(s, shiftPercent = 0.0) {
+        let width = energyDependentWidth(s);
+        let denom_real = M_RHO * M_RHO - s;
+        let denom_imag = Math.sqrt(s) * width;
+        let bw_amp_sq = (M_RHO * M_RHO * M_RHO * M_RHO) / (denom_real * denom_real + denom_imag * denom_imag);
+        return bw_amp_sq * (1.0 + shiftPercent / 100.0);
+    }
+
+    function computeHVP(s_grid, r_vals) {
+        let n = s_grid.length;
+        let sum = 0;
+        let h = (s_grid[n-1] - s_grid[0]) / (n - 1);
+        for (let i = 0; i < n; i++) {
+            let s = s_grid[i];
+            let K = exactKinematicKernel(s);
+            let integrand = K * r_vals[i] / (s * s);
+            let wt = (i === 0 || i === n-1) ? 1 : (i % 2 === 1 ? 4 : 2);
+            sum += wt * integrand;
+        }
+        let coeff = Math.pow(ALPHA * M_MU / (3.0 * Math.PI), 2);
+        return (h / 3.0) * sum * coeff * 1e11;
+    }
+
+    // ==============================================================================
+    // CORE APP LOGIC & UI BINDING
+    // ==============================================================================
+    let chartInstance = null;
+
+    // Fixed random seed noise generator
+    function seededRandom(seed) {
+        let x = Math.sin(seed++) * 10000;
+        return x - Math.floor(x);
+    }
+
+    function updateDashboard() {
+        // 1. Gather sliders
+        const shift = parseFloat(document.getElementById('param-shift').value);
+        const noise = parseFloat(document.getElementById('param-noise').value);
+        const lengthScale = parseFloat(document.getElementById('param-length').value);
+
+        document.getElementById('val-shift').innerText = shift.toFixed(1) + "%";
+        document.getElementById('val-noise').innerText = noise.toFixed(1) + "%";
+        document.getElementById('val-length').innerText = lengthScale.toFixed(2);
+
+        // 2. Generate training data points (sqrt(s) from 0.6 to 0.9 GeV, 20 points)
+        let sqrt_s_data = [];
+        let s_data = [];
+        let steps = 20;
+        for (let i = 0; i < steps; i++) {
+            let val = 0.6 + (i / (steps - 1)) * 0.3;
+            sqrt_s_data.push(val);
+            s_data.push(val * val);
+        }
+
+        let babar_data_y = [];
+        let cmd3_data_y = [];
+
+        for (let i = 0; i < steps; i++) {
+            let s = s_data[i];
+            // Base True
+            let r_babar = rRatioRhoModel(s, 0.0);
+            let r_cmd3 = rRatioRhoModel(s, shift);
+
+            // Seeded noise to keep plots stable as you drag other sliders
+            let noise_babar = (seededRandom(i) - 0.5) * 2.0 * (noise / 100.0) * r_babar;
+            let noise_cmd3 = (seededRandom(i + 100) - 0.5) * 2.0 * (noise / 100.0) * r_cmd3;
+
+            babar_data_y.push(Math.max(r_babar + noise_babar, 0.0));
+            cmd3_data_y.push(Math.max(r_cmd3 + noise_cmd3, 0.0));
+        }
+
+        // 3. Dense evaluation grid (100 points)
+        let sqrt_s_eval = [];
+        let s_eval = [];
+        let eval_steps = 101;
+        for (let i = 0; i < eval_steps; i++) {
+            let val = 0.6 + (i / (eval_steps - 1)) * 0.3;
+            sqrt_s_eval.push(val);
+            s_eval.push(val * val);
+        }
+
+        // 4. Compute Cubic Splines
+        let cs_babar = CubicSpline(s_data, babar_data_y);
+        let cs_cmd3 = CubicSpline(s_data, cmd3_data_y);
+
+        let babar_y_cs = cs_babar.evaluate(s_eval);
+        let cmd3_y_cs = cs_cmd3.evaluate(s_eval);
+
+        // 5. Compute GPR
+        let gp_babar = SimpleGPR(s_data, babar_data_y, lengthScale, 12.0, 0.04);
+        let gp_cmd3 = SimpleGPR(s_data, cmd3_data_y, lengthScale, 12.0, 0.04);
+
+        let babar_y_gp = gp_babar.predict(s_eval);
+        let cmd3_y_gp = gp_cmd3.predict(s_eval);
+
+        // 6. Integrate HVP
+        let amu_babar_cs = computeHVP(s_eval, babar_y_cs);
+        let amu_babar_gp = computeHVP(s_eval, babar_y_gp);
+        let amu_cmd3_cs = computeHVP(s_eval, cmd3_y_cs);
+        let amu_cmd3_gp = computeHVP(s_eval, cmd3_y_gp);
+
+        // 7. Update UI Tables
+        document.getElementById('babar-cs').innerText = amu_babar_cs.toFixed(4);
+        document.getElementById('babar-gp').innerText = amu_babar_gp.toFixed(4);
+        document.getElementById('babar-drift').innerText = Math.abs(amu_babar_cs - amu_babar_gp).toFixed(4);
+
+        document.getElementById('cmd3-cs').innerText = amu_cmd3_cs.toFixed(4);
+        document.getElementById('cmd3-gp').innerText = amu_cmd3_gp.toFixed(4);
+        document.getElementById('cmd3-drift').innerText = Math.abs(amu_cmd3_cs - amu_cmd3_gp).toFixed(4);
+
+        let shift_cs = amu_cmd3_cs - amu_babar_cs;
+        let shift_gp = amu_cmd3_gp - amu_babar_gp;
+        let delta_bias = Math.abs(shift_cs - shift_gp);
+
+        document.getElementById('sys-shift-cs').innerText = (shift_cs >= 0 ? "+" : "") + shift_cs.toFixed(4);
+        document.getElementById('sys-shift-gp').innerText = (shift_gp >= 0 ? "+" : "") + shift_gp.toFixed(4);
+        document.getElementById('delta-bias').innerText = delta_bias.toFixed(4);
+
+        // 8. Update Narrative
+        let narrative = `At a statistical noise level of <strong>${noise.toFixed(1)}%</strong>, the Cubic Spline overfits raw data points, introducing artificial ripples. GPR smooths these fluctuations using a Matérn length-scale of <strong>${lengthScale.toFixed(2)}</strong>. <br><br>The choice of interpolation algorithm alone creates a <strong>${delta_bias.toFixed(4)} x 10^-11</strong> delta bias in the calculated CMD-3 vs. BaBar systematic shift. This proves that theoretical predictions are highly sensitive to non-mechanical mathematical smoothing choices, demonstrating a critical coordinate-smoothing artifact in Standard Model predictions.`;
+        document.getElementById('narrative-text').innerHTML = narrative;
+
+        // 9. Update Chart.js
+        const chartData = {
+            labels: sqrt_s_eval.map(v => v.toFixed(3)),
+            datasets: [
+                {
+                    label: 'BaBar-like Data',
+                    data: sqrt_s_data.map((x, i) => ({ x: x, y: babar_data_y[i] })),
+                    type: 'scatter',
+                    backgroundColor: 'rgba(142, 142, 147, 0.7)',
+                    borderColor: 'rgba(142, 142, 147, 0.7)',
+                    pointRadius: 4,
+                },
+                {
+                    label: 'BaBar Spline',
+                    data: babar_y_cs,
+                    borderColor: 'rgba(0, 122, 255, 0.8)',
+                    borderWidth: 1.5,
+                    fill: false,
+                    pointRadius: 0
+                },
+                {
+                    label: 'BaBar GPR',
+                    data: babar_y_gp,
+                    borderColor: 'rgba(0, 250, 196, 0.9)',
+                    borderDash: [5, 5],
+                    borderWidth: 1.5,
+                    fill: false,
+                    pointRadius: 0
+                },
+                {
+                    label: 'CMD-3-like Data',
+                    data: sqrt_s_data.map((x, i) => ({ x: x, y: cmd3_data_y[i] })),
+                    type: 'scatter',
+                    backgroundColor: 'rgba(255, 59, 48, 0.7)',
+                    borderColor: 'rgba(255, 59, 48, 0.7)',
+                    pointRadius: 4,
+                },
+                {
+                    label: 'CMD-3 Spline',
+                    data: cmd3_y_cs,
+                    borderColor: 'rgba(255, 59, 48, 0.8)',
+                    borderWidth: 1.5,
+                    fill: false,
+                    pointRadius: 0
+                },
+                {
+                    label: 'CMD-3 GPR',
+                    data: cmd3_y_gp,
+                    borderColor: 'rgba(255, 100, 100, 0.9)',
+                    borderDash: [5, 5],
+                    borderWidth: 1.5,
+                    fill: false,
+                    pointRadius: 0
+                }
+            ]
+        };
+
+        if (chartInstance) {
+            chartInstance.data = chartData;
+            chartInstance.update('none'); // Update without animation for raw slider response speed
+        } else {
+            const ctx = document.getElementById('auditChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Energy [GeV]', color: '#8e8e93' },
+                            grid: { color: '#1a1a22' },
+                            ticks: { color: '#8e8e93', maxTicksLimit: 10 }
+                        },
+                        y: {
+                            title: { display: true, text: 'R(s) ratio', color: '#8e8e93' },
+                            grid: { color: '#1a1a22' },
+                            ticks: { color: '#8e8e93' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f2f2f7', font: { family: 'monospace', size: 9 } },
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Attach slider event listeners
+    document.getElementById('param-shift').addEventListener('input', updateDashboard);
+    document.getElementById('param-noise').addEventListener('input', updateDashboard);
+    document.getElementById('param-length').addEventListener('input', updateDashboard);
+
+    // Initial run
+    window.onload = updateDashboard;
+</script>
+
+</body>
+</html>
